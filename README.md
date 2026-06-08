@@ -17,6 +17,7 @@ These scripts download real-time and historical financial data from **Yahoo Fina
     - [5. Fama-French Factor Analysis (`factor_analysis.py`)](#5-fama-french-factor-analysis-factor_analysispy)
     - [6. Black-Scholes Options Pricer (`options_pricer.py`)](#6-black-scholes-options-pricer-options_pricerpy)
     - [7. Machine Learning Signals (`ml_signals.py`)](#7-machine-learning-signals-ml_signalspy)
+    - [8. Stock Growth Screener (`stock_screener.py`)](#8-stock-growth-screener-stock_screenerpy)
 4. [General Workflow & Data Sourcing](#-general-workflow--data-sourcing)
 5. [Disclaimer](#-disclaimer)
 
@@ -49,6 +50,7 @@ pip install numpy pandas yfinance matplotlib scipy statsmodels pandas-datareader
 | **`factor_analysis.py`** | Decompose stock returns into risk factors. | Fama-French 3-Factor & 5-Factor + Momentum OLS regressions. | Factor loading interpretation & `factor_rolling.png` |
 | **`options_pricer.py`** | Calculate option Greeks and Implied Volatility. | Black-Scholes-Merton model, Brent's root-finding numerical solver. | Volatility smile and Greeks plots `options_analysis.png` |
 | **`ml_signals.py`** | Identify unusual trading volume & volatility. | Scikit-learn's Isolation Forest anomaly detection model. | Interactive chart `{ticker}_ml_signals.html` |
+| **`stock_screener.py`** | Identify fast-growing stocks. | Multi-factor ranking (Rev/Earn Growth, ROE, Momentum). | Ranked growth prospect table. |
 
 ---
 
@@ -209,6 +211,26 @@ pip install numpy pandas yfinance matplotlib scipy statsmodels pandas-datareader
   * **Interactive Inputs**: Ticker symbol, data period (e.g., `5y`), and anomaly contamination rate.
   * **Console Outputs**: Multi-period historical volatility, Isolation Forest training metrics, and a table showing the top 10 most anomalous trading days with their corresponding metrics.
   * **Saved File**: `{ticker}_ml_signals.html` (an interactive Plotly visualization featuring subplots of price with red anomaly markers, colored volume bars, and 21-day rolling volatility).
+
+### 8. Stock Growth Screener (`stock_screener.py`)
+
+* **Why?**
+  Identifying companies with strong fundamental growth and market momentum is a key strategy for many investors, especially in competitive environments like the Bloomberg Terminal Competition. This script automates the process of filtering through a list of stocks to find those with the most promising growth profiles.
+* **How?**
+  It aggregates four key metrics for each ticker:
+  1. **Revenue Growth**: Year-over-year growth in top-line sales.
+  2. **Earnings Growth**: Year-over-year growth in net income/EPS.
+  3. **Return on Equity (ROE)**: Efficiency of the company in generating profits from shareholders' equity.
+  4. **6-Month Momentum**: Price performance over the last half-year to ensure the market is recognizing the growth.
+
+  The script calculates a **Growth Score (0-100)** for each stock by ranking it against the others in the provided list across these four metrics. It uses a weighted average (30% Revenue, 30% Earnings, 20% ROE, 20% Momentum) of the percentile ranks.
+* **How to run:**
+  ```bash
+  python3 stock_screener.py
+  ```
+* **Inputs & Outputs:**
+  * **Interactive Inputs**: Ticker symbols (comma-separated) or use the built-in default list of major growth stocks.
+  * **Console Outputs**: A ranked table showing the Growth Score, raw growth metrics, price momentum, and forward P/E ratios for valuation context.
 
 ---
 
